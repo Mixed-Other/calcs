@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sniper Calcs</title>
+<style>
+  :root{
+    --bg: #121212;
+    --surface: #1a1a1a;
+    --surface-hover: #222222;
+    --border: #2d2d2d;
+    --text-main: #e0e0e0;
+    --text-muted: #888888;
+    --accent: #60a5fa; /* Спокойный синий вместо фиолетового */
+    --accent-bg: rgba(96, 165, 250, 0.1);
+    --warning: #fbbf24;
+  }
+
+  *{ box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.4;
+  }
+
+  /* --- HEADER --- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(18, 18, 18, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .search-box {
+    flex: 1;
+    max-width: 400px;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-main);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent);
+  }
+
+  .search-box input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  
+  .stats b {
+    color: var(--text-main);
+    font-weight: 600;
+  }
+
+  /* --- MAIN LAYOUT --- */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* --- CATEGORIES --- */
+  .category-section {
+    margin-bottom: 32px;
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .category-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .badge {
+    font-size: 11px;
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .cat-note {
+    font-size: 12px;
+    color: var(--warning);
+    background: rgba(251, 191, 36, 0.08);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  /* --- CARDS GRID --- */
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: background 0.15s;
+  }
+
+  .item-card:hover {
+    background: var(--surface-hover);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .item-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .item-value-big {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .card-stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  .stat-label {
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  .stat-val {
+    color: var(--text-main);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .item-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    margin-top: auto;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* --- MOBILE ADAPTATION --- */
+  @media (max-width: 640px) {
+    .header-inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .logo { text-align: center; }
+    .search-box { max-width: 100%; }
+    .stats { justify-content: center; }
+    
+    .items-grid {
+      grid-template-columns: 1fr; /* Одна колонка на телефонах */
+    }
+    
+    .category-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">SNIPER CALCS</div>
+    
+    <div class="search-box">
+      <input id="search" type="text" placeholder="Search items, categories..." autocomplete="off">
+    </div>
+    
+    <div class="stats">
+      <span>0.1 calc: <b>20k</b></span>
+      <span>1 calc: <b>200k</b></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="app"></div>
+</main>
+
+<script>
+const DATA = [
+  {
+    category:"Dragonfires", note:"all taking underpays",
+    items:[
+      {name:"Pdfg", gun:"8", knife:"2.5", sniper:"5"},
+      {name:"Rdfg", gun:"5.5", knife:"1.75", sniper:"3.25"},
+      {name:"Black dfg", gun:"5.25", knife:"2", sniper:"4"},
+      {name:"Blue dfg", gun:"4.5", knife:"1.5", sniper:"3"}
+    ]
+  },
+  {
+    category:"Fangs", note:"",
+    items:[
+      {name:"Gray gun", gun:"13", knife:"2.25", sniper:"3.75-4", note:"demand lowering"},
+      {name:"Purple-orange fang", gun:"8", knife:"0.8", sniper:"1.75"},
+      {name:"Purple green fang", gun:"7.5", knife:"0.8", sniper:"1.75"},
+      {name:"Green gun", gun:"7", knife:"2", sniper:"3.5-3.75"},
+      {name:"Blue gun", gun:"6", knife:"1", sniper:"2"},
+      {name:"Red gun", gun:"6+", knife:"1", sniper:"2.1"}
+    ]
+  },
+  {
+    category:"Peppermints", note:"all getting overpays",
+    items:[
+      {name:"Gpg", gun:"13+", knife:"4"},
+      {name:"Ppg", gun:"10+", knife:"2"},
+      {name:"Bpg", gun:"6+", knife:"1.5"},
+      {name:"Rpg", gun:"5.5+", knife:"1.25"}
+    ]
+  },
+  {
+    category:"Frostbites", note:"frost cb doing bad",
+    items:[
+      {name:"Frost cb", value:"8", note:"underpaid"},
+      {name:"Frost axe", value:"0.5"},
+      {name:"Frostbite 2025", sniper:"1.25"},
+      {name:"Frostbite 2025 gun", gun:"0.7", knife:"0.3"}
+    ]
+  },
+  {
+    category:"Rosethorn", note:"",
+    items:[
+      {name:"Rose cb", value:"5.75", knife:"0.25"}
+    ]
+  },
+  {
+    category:"Conjureds", note:"",
+    items:[
+      {name:"Gcg", gun:"8.5", knife:"2"},
+      {name:"Pcg", gun:"4", knife:"1.5"},
+      {name:"Rcg", gun:"3.5", knife:"1"},
+      {name:"Blue cg", gun:"3", knife:"0.85"},
+      {name:"Black cg", gun:"1.5-1.75", knife:"0.75"}
+    ]
+  },
+  {
+    category:"Flutters", note:"",
+    items:[
+      {name:"Pink gun", gun:"7", knife:"2"},
+      {name:"Purple gun", gun:"4.5", knife:"1.75"},
+      {name:"Red gun", gun:"4.5", knife:"1.5"},
+      {name:"Blue gun", gun:"1.75", knife:"0.8"},
+      {name:"Black gun", gun:"1.25", knife:"0.75"}
+    ]
+  },
+  {
+    category:"Mermaid", note:"",
+    items:[
+      {name:"Wmg", gun:"5.75", knife:"1.75"},
+      {name:"Bmg", gun:"5", knife:"1.5"},
+      {name:"Pink-orange", gun:"3", knife:"0.75"},
+      {name:"Red", gun:"2.5", knife:"0.75"},
+      {name:"Pink-blue", gun:"2.25", knife:"0.75"},
+      {name:"Blue", gun:"2.25", knife:"0.75"}
+    ]
+  },
+  {
+    category:"Soaker", note:"",
+    items:[
+      {name:"Soaker", gun:"1.4", knife:"0.4", sniper:"7", note:"bad demand"}
+    ]
+  },
+  {
+    category:"Rhinestone", note:"",
+    items:[
+      {name:"Red", gun:"4.5", knife:"1.5", sniper:"2"},
+      {name:"Purple", gun:"4", knife:"1.25", sniper:"1.75"},
+      {name:"Blue", gun:"2.25", knife:"0.75", sniper:"1.5"},
+      {name:"Black", gun:"2.25", knife:"0.75", sniper:"1.5"}
+    ]
+  },
+  {
+    category:"Ice pegasus", note:"",
+    items:[
+      {name:"Purple", gun:"3.5", knife:"1", sniper:"1.8"},
+      {name:"Red", gun:"2", knife:"0.9", sniper:"1.65"},
+      {name:"White", gun:"1.75", knife:"0.8", sniper:"1.5"},
+      {name:"Black", gun:"1.75", knife:"0.8", sniper:"1.4"},
+      {name:"Blue", gun:"1.25", knife:"0.75", sniper:"1.35"}
+    ]
+  },
+  {
+    category:"Android", note:"",
+    items:[
+      {name:"Green", gun:"4", knife:"1.25", sniper:"2.5-3"},
+      {name:"Red", gun:"3.75", knife:"1", sniper:"2"},
+      {name:"Purple", gun:"3.5", knife:"1", sniper:"2"},
+      {name:"Blue", gun:"1.35", knife:"0.75", sniper:"1.5"},
+      {name:"Black", gun:"1.25", knife:"0.75", sniper:"1.5"}
+    ]
+  },
+  {
+    category:"Ravager", note:"",
+    items:[
+      {name:"Green", gun:"3.5", knife:"1.1", sniper:"1.9"},
+      {name:"Pink", gun:"3.3", knife:"1", sniper:"1.7"},
+      {name:"Red", gun:"2.5", knife:"0.9", sniper:"1.6"},
+      {name:"White", gun:"2", knife:"0.8", sniper:"1.5"},
+      {name:"Black", gun:"1.25", knife:"0.7", sniper:"1.25"}
+    ]
+  },
+  {
+    category:"Nebula", note:"",
+    items:[
+      {name:"Pink", gun:"3.75", knife:"1.1"},
+      {name:"Red", gun:"2.5", knife:"1"},
+      {name:"Green", gun:"1.75", knife:"0.9"},
+      {name:"Blue", gun:"1.35", knife:"0.75"},
+      {name:"Black", gun:"1.25", knife:"0.75"}
+    ]
+  },
+  {
+    category:"Reaper", note:"",
+    items:[
+      {name:"Reaper", gun:"2.5-2.75", knife:"0.25", sniper:"1.1"}
+    ]
+  },
+  {
+    category:"Ornaments", note:"red and blue ornaments doing good",
+    items:[
+      {name:"Purple", gun:"3.5", knife:"1"},
+      {name:"Blue", gun:"2.5+", knife:"0.85"},
+      {name:"Red", gun:"2.75+", knife:"0.85"},
+      {name:"Green", gun:"1.75", knife:"0.75"}
+    ]
+  },
+  {
+    category:"Strifes", note:"strife sniper underpaid",
+    items:[
+      {name:"Strife", sniper:"8", note:"underpaid"},
+      {name:"Wsg", gun:"0.5-0.6"},
+      {name:"Psg", gun:"0.5-0.6", knife:"2"},
+      {name:"Rsg", gun:"0.5-0.6", knife:"1.5"},
+      {name:"Gsg", gun:"0.5-0.6", knife:"1.5"},
+      {name:"Ysg", gun:"0.5-0.6", knife:"1.4"}
+    ]
+  },
+  {
+    category:"Willows", note:"willow sniper underpaid",
+    items:[
+      {name:"Willow", sniper:"7", note:"underpaid"},
+      {name:"Rwg", gun:"0.9-1", knife:"1.35"},
+      {name:"Bwg", gun:"0.5-0.6", knife:"1.4"},
+      {name:"Pwg", gun:"0.5-0.6", knife:"1.35"},
+      {name:"Gwg", gun:"0.5-0.6", knife:"0.9"}
+    ]
+  },
+  {
+    category:"Reefs", note:"",
+    items:[
+      {name:"Reef gun", gun:"0.5-0.6"},
+      {name:"Reef knife", knife:"1.2"}
+    ]
+  },
+  {
+    category:"Crystals", note:"",
+    items:[
+      {name:"Purple", gun:"1.5", knife:"0.75", sniper:"1.5"},
+      {name:"Green", gun:"1.25", knife:"0.65", sniper:"1.35"},
+      {name:"Blue", gun:"1", knife:"0.5", sniper:"1.25"},
+      {name:"Black", gun:"1", knife:"0.5", sniper:"1.25"}
+    ]
+  },
+  {
+    category:"Cageds", note:"",
+    items:[
+      {name:"Green caged", gun:"1.2", knife:"0.6", sniper:"1.35"},
+      {name:"Purple", gun:"1.1", knife:"0.55", sniper:"1.25"},
+      {name:"Red", gun:"1.1", knife:"0.55", sniper:"1.25"},
+      {name:"Blue", gun:"1", knife:"0.5", sniper:"1.2"},
+      {name:"White", gun:"1", knife:"0.5", sniper:"1.2"}
+    ]
+  },
+  {
+    category:"Tridents", note:"",
+    items:[
+      {name:"White", gun:"1.2", knife:"0.55", sniper:"1.3"},
+      {name:"Cyan", gun:"1.2", knife:"0.55", sniper:"1.3"},
+      {name:"Purple", gun:"1.1", knife:"0.5", sniper:"1.2"}
+    ]
+  },
+  {
+    category:"Angel", note:"",
+    items:[
+      {name:"Angel cb", value:"1", knife:"0.85-1"}
+    ]
+  },
+  {
+    category:"Demon", note:"",
+    items:[{name:"Demon", gun:"0.9", knife:"0.15", sniper:"1.1"}]
+  },
+  {
+    category:"Swirly", note:"",
+    items:[{name:"Swirly", gun:"0.7", knife:"0.15", sniper:"1"}]
+  },
+  {
+    category:"Scoop", note:"",
+    items:[{name:"Scoop", gun:"0.5", knife:"0.2", sniper:"2.5"}]
+  },
+  {
+    category:"Sakura", note:"",
+    items:[{name:"Sakura", gun:"0.6", knife:"1.25", sniper:"1"}]
+  },
+  {
+    category:"Shroom", note:"",
+    items:[{name:"Shroom", gun:"0.6", knife:"0.125", sniper:"1"}]
+  },
+  {
+    category:"Harmonic", note:"",
+    items:[{name:"Harmonic", gun:"0.7", knife:"0.15"}]
+  },
+  {
+    category:"Leprechaun", note:"",
+    items:[{name:"Leprechaun", gun:"0.6", knife:"0.25"}]
+  },
+  {
+    category:"Celestials", note:"",
+    items:[{name:"Celestial", gun:"1.25", knife:"0.25", sniper:"1.5"}]
+  },
+  {
+    category:"Tiki", note:"",
+    items:[{name:"Tiki", gun:"0.9", knife:"0.4", sniper:"3"}]
+  },
+  {
+    category:"Molten", note:"",
+    items:[{name:"Molten", gun:"1", knife:"0.45", sniper:"3.5"}]
+  },
+  {
+    category:"Torch", note:"",
+    items:[{name:"Torch", gun:"0.2", knife:"0.15", sniper:"2.5"}]
+  },
+  {
+    category:"Rift", note:"",
+    items:[{name:"Rift", gun:"0.8", knife:"0.5"}]
+  },
+  {
+    category:"Vampire", note:"",
+    items:[
+      {name:"Light vamp", gun:"2.5", knife:"0.65", sniper:"1.6"},
+      {name:"Purple vamp", gun:"1.85", knife:"0.55", sniper:"1.5"},
+      {name:"Red vamp", gun:"1.9", knife:"0.6", sniper:"1.5"}
+    ]
+  },
+  {
+    category:"Wick", note:"",
+    items:[{name:"Wick", gun:"0.5", knife:"0.3", sniper:"1.75"}]
+  },
+  {
+    category:"Bones", note:"",
+    items:[{name:"Bones", gun:"0.5", knife:"0.3", sniper:"1.75"}]
+  },
+  {
+    category:"Lantern", note:"",
+    items:[{name:"Lantern", gun:"0.15", knife:"0.125", sniper:"1.2"}]
+  },
+  {
+    category:"Potion", note:"",
+    items:[{name:"Potion", gun:"0.3", knife:"0.125", sniper:"1"}]
+  },
+  {
+    category:"Spaceship", note:"",
+    items:[{name:"Spaceship", gun:"0.6", knife:"0.25", sniper:"1.5"}]
+  },
+  {
+    category:"Crypt", note:"",
+    items:[{name:"Crypt", knife:"0.5", sniper:"1.2"}]
+  },
+  {
+    category:"Crystal Ball", note:"",
+    items:[{name:"Crystal Ball", gun:"20+", knife:"0.6"}]
+  },
+  {
+    category:"Elm", note:"",
+    items:[
+      {name:"Blue Elm", gun:"1.25", knife:"0.5", sniper:"1.4"},
+      {name:"Red Elm", gun:"1.25", knife:"0.5", sniper:"1.4"},
+      {name:"Purple Elm", gun:"1.25", knife:"0.5", sniper:"1.4"}
+    ]
+  },
+  {
+    category:"Emoji / Enchanteds", note:"",
+    items:[
+      {name:"Enchanted celestial", sniper:"4"},
+      {name:"Enchanted flutter", sniper:"2.75"},
+      {name:"Enchanted fang", value:"0.7"},
+      {name:"Enchanted mermaid", value:"0.5"},
+      {name:"Enchanted reaper", value:"0.25"},
+      {name:"Enchanted willow", value:"0.25"}
+    ]
+  },
+  {
+    category:"Emoji / Phoenix", note:"",
+    items:[
+      {name:"Phoenix Dragonfire", sniper:"5"},
+      {name:"Phoenix fang", sniper:"4.25"},
+      {name:"Phoenix strife", value:"0.75"},
+      {name:"Phoenix willow", value:"0.6"},
+      {name:"Phoenix merm", value:"0.25"},
+      {name:"Phoenix angel", value:"0.25"}
+    ]
+  },
+  {
+    category:"Emoji / Frost", note:"",
+    items:[
+      {name:"Frost Reaper", sniper:"7.25"},
+      {name:"Frost Mermaid", sniper:"3.5"},
+      {name:"Frost solstice", sniper:"3"},
+      {name:"Frost reaper gun", gun:"0.7"},
+      {name:"Frost df gun", gun:"0.85"},
+      {name:"Frost cel gun", gun:"0.6"},
+      {name:"Frost flutter gun", gun:"0.5"},
+      {name:"Frost rose knife", knife:"0.2"},
+      {name:"Frost strife knife", knife:"0.3"},
+      {name:"Frost rhine knife", knife:"0.2"},
+      {name:"Frost fang knife", knife:"0.2"}
+    ]
+  },
+  {
+    category:"Emoji / Wrapped", note:"",
+    items:[
+      {name:"Wrapped android", sniper:"4"},
+      {name:"Wrapped nebula", value:"0.5"},
+      {name:"Wrapped conjured", value:"0.25"}
+    ]
+  },
+  {
+    category:"Emoji / Halloween", note:"",
+    items:[
+      {name:"Halloween winx", value:"0.75"},
+      {name:"Halloween solstice", value:"0.65"},
+      {name:"Halloween nebula", value:"0.3"},
+      {name:"Halloween frosthorn", value:"0.3"}
+    ]
+  },
+  {
+    category:"Cases", note:"",
+    items:[
+      {name:"Orna case", value:"16"},
+      {name:"Steel case", value:"8"},
+      {name:"Santa case", value:"4.5"},
+      {name:"Frost case", value:"3.75"},
+      {name:"Doom case", value:"3.5"},
+      {name:"Enchanted case", value:"2.5"},
+      {name:"Phoenix case", value:"2.5"},
+      {name:"Willow case", value:"1.25"},
+      {name:"Iceflake case", value:"1.75"},
+      {name:"Splash", value:"1.35"},
+      {name:"Luau", value:"1.25"},
+      {name:"Soul case", value:"1.25"},
+      {name:"Ultra rare gift case", value:"0.75"},
+      {name:"Rare gift case", value:"0.65"},
+      {name:"Gift case", value:"0.2"}
+    ]
+  },
+  {
+    category:"Collects / Steel Case", note:"",
+    items:[
+      {name:"Cryptic", value:"2.5"},
+      {name:"Skeletal gun", value:"0.75"},
+      {name:"Skeletal knife", value:"0.5"},
+      {name:"Webbed knife", value:"0.35"},
+      {name:"Claw gun", value:"0.2"}
+    ]
+  },
+  {
+    category:"Collects / Season Pass", note:"",
+    items:[
+      {name:"Pixel", value:"2.75"},
+      {name:"Doodle", value:"2"},
+      {name:"Yuletide", value:"4"},
+      {name:"Swirls gun", value:"3.25"},
+      {name:"Neocupid", value:"4.25"},
+      {name:"Motif", value:"5"},
+      {name:"Angelic gun", value:"1.25"},
+      {name:"Angelic knife", value:"0.5"},
+      {name:"Bouquet gun", value:"2.25"},
+      {name:"Bouquet knife", value:"0.75"},
+      {name:"Deer gun", value:"2"},
+      {name:"Deer knife", value:"0.75"},
+      {name:"Ginger gun", value:"2.5"},
+      {name:"Ginger knife", value:"0.75"}
+    ]
+  },
+  {
+    category:"Collects / Banners", note:"",
+    items:[
+      {name:"Sweet stash", value:"0.5"},
+      {name:"Chilly snowman", value:"0.5"},
+      {name:"Alpine", value:"2.75"},
+      {name:"Gingerbread manor", value:"0.75"},
+      {name:"Cozy fireplace", value:"0.75"},
+      {name:"Gift delivery", value:"0.75"},
+      {name:"Cold memory", value:"0.75"},
+      {name:"Dream gift", value:"0.75"},
+      {name:"Sleighing accident", value:"0.75"},
+      {name:"Down to chimney", value:"1"},
+      {name:"Rad santa", value:"5.25"}
+    ]
+  },
+  {
+    category:"Collects / Misc", note:"",
+    items:[
+      {name:"Collage", value:"0.5"},
+      {name:"Box of chocolates", value:"1.25"},
+      {name:"Stamped and sealed", value:"0.5"},
+      {name:"Sweet treat", value:"0.5"},
+      {name:"Beary best friends", value:"0.75"},
+      {name:"Lady red", value:"1"},
+      {name:"Rainbow cart", value:"0.5"},
+      {name:"Choco loco", value:"1"},
+      {name:"Heartbroken bacon", value:"2"}
+    ]
+  }
+];
+
+const app = document.getElementById("app");
+const search = document.getElementById("search");
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
+}
+
+function render(filter=""){
+  const q = filter.trim().toLowerCase();
+  let html = "";
+  let hasItems = false;
+
+  DATA.forEach(cat => {
+    const catMatch = cat.category.toLowerCase().includes(q);
+    const items = cat.items.filter(it => {
+      if (!q) return true;
+      const hay = [it.name, it.gun, it.knife, it.sniper, it.value, it.note, cat.category].join(" ").toLowerCase();
+      return catMatch || hay.includes(q);
+    });
+
+    if (!items.length) return;
+    hasItems = true;
+
+    html += `
+      <section class="category-section">
+        <div class="category-header">
+          <h2>${esc(cat.category)}</h2>
+          <span class="badge">${items.length}</span>
+          ${cat.note ? `<span class="cat-note">${esc(cat.note)}</span>` : ""}
+        </div>
+        <div class="items-grid">
+          ${items.map(it => {
+            // Генерируем компактные статы
+            let statsHtml = "";
+            if (it.gun) statsHtml += `<div class="stat"><span class="stat-label">Gun</span><span class="stat-val">${esc(it.gun)}</span></div>`;
+            if (it.knife) statsHtml += `<div class="stat"><span class="stat-label">Knife</span><span class="stat-val">${esc(it.knife)}</span></div>`;
+            if (it.sniper) statsHtml += `<div class="stat"><span class="stat-label">Sniper</span><span class="stat-val">${esc(it.sniper)}</span></div>`;
+
+            return `
+              <div class="item-card">
+                <div class="card-top">
+                  <span class="item-name">${esc(it.name)}</span>
+                  ${it.value ? `<span class="item-value-big">${esc(it.value)}</span>` : ""}
+                </div>
+                ${statsHtml ? `<div class="card-stats">${statsHtml}</div>` : ""}
+                ${it.note ? `<div class="item-note">${esc(it.note)}</div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </section>
+    `;
+  });
+
+  app.innerHTML = hasItems ? html : `<div class="empty-state">No items found for "${esc(filter)}"</div>`;
+}
+
+search.addEventListener("input", e => render(e.target.value));
+render();
+</script>
+</body>
+</html>
